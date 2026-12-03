@@ -90,9 +90,10 @@ main{position:relative;z-index:1}
 .stage--final{background:var(--night);display:block;padding:0}
 .final{max-width:680px;margin:0 auto}
 .stage--postcredits{background:var(--night);min-height:100dvh;padding:clamp(20px,5vw,56px);display:flex;align-items:center;justify-content:center}
-.postcredits{position:relative;width:min(900px,100%);margin:0 auto;isolation:isolate}
+.postcredits{position:relative;width:min(900px,100%);margin:0 auto;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,30px)}
 .postcredits::before{content:"";position:absolute;z-index:-1;inset:-9%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(168,120,255,.3) 0%,rgba(95,55,145,.16) 48%,rgba(21,11,38,0) 76%);filter:blur(28px)}
-.postcredits img{display:block;width:100%;height:auto;max-height:88dvh;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 82% 82% at center,#000 58%,rgba(0,0,0,.92) 72%,rgba(0,0,0,.48) 88%,transparent 100%);mask-image:radial-gradient(ellipse 82% 82% at center,#000 58%,rgba(0,0,0,.92) 72%,rgba(0,0,0,.48) 88%,transparent 100%);}
+.postcredits img{display:block;width:100%;height:auto;max-height:min(76dvh,780px);object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 82% 82% at center,#000 58%,rgba(0,0,0,.92) 72%,rgba(0,0,0,.48) 88%,transparent 100%);mask-image:radial-gradient(ellipse 82% 82% at center,#000 58%,rgba(0,0,0,.92) 72%,rgba(0,0,0,.48) 88%,transparent 100%)}
+.postcredits__note{margin:0;color:#f3d99b;text-align:center;font:italic 400 clamp(1.15rem,3vw,1.55rem)/1.5 var(--serif);letter-spacing:.025em;text-shadow:0 0 18px rgba(246,200,106,.22);opacity:0}
 .final__art{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .final__art img{display:block;width:100%;height:auto}
 .final__art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(to bottom,rgba(21,11,38,0),rgba(21,11,38,.6) 40%,rgba(21,11,38,.93) 78%,var(--night))}
@@ -247,6 +248,7 @@ main{position:relative;z-index:1}
   <section class="stage stage--postcredits" id="stage-postcredits" hidden aria-label="Pós-créditos">
     <div class="postcredits">
       <img src="coloque%20no%20final%20da%20pagina.jpeg" alt="Ilustração de Fernando com o notebook e Laura mostrando uma prova com nota máxima">
+      <p class="postcredits__note">ps: parabéns por se esforçar este ano</p>
     </div>
   </section>
 </main>
@@ -585,7 +587,23 @@ $('#fireflies').innerHTML = Array.from({length:22},(_,i) => {
 $('#final-text').addEventListener('click', async event => {
   if (event.target.id !== 'next-postcredits' || busy) return;
   busy = true;
-  await swap(stageFinal, stagePostcredits, null, () => reveal($('.postcredits'),180));
+  await swap(stageFinal, stagePostcredits, null, () => {
+    const art = $('.postcredits img');
+    const note = $('.postcredits__note');
+    if (reduce) {
+      art.style.opacity = '1';
+      note.style.opacity = '1';
+      return;
+    }
+    art.animate(
+      [{opacity:0,transform:'scale(.985)',filter:'brightness(.65)'},{opacity:1,transform:'scale(1)',filter:'brightness(1)'}],
+      {duration:1900,easing:'ease-out',fill:'forwards'}
+    );
+    note.animate(
+      [{opacity:0,transform:'translateY(12px)',filter:'blur(5px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}],
+      {duration:3000,delay:1900,easing:'ease-out',fill:'forwards'}
+    );
+  });
   busy = false;
 });
 
