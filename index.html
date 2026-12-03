@@ -111,6 +111,22 @@ main{position:relative;z-index:1}
 @keyframes firefly-blink{0%,100%{opacity:.08;filter:brightness(.8)}35%{opacity:.85;filter:brightness(1.5)}58%{opacity:.25;filter:brightness(1)}78%{opacity:.7;filter:brightness(1.4)}}
 .final__art img{transform-origin:center center}
 .final__text p{position:relative}
+
+/* Marcações especiais na carta final */
+.final__text .marked{position:relative;z-index:0;isolation:isolate;display:inline;padding:0 .06em;border-radius:.12em}
+.final__text .marked::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:56% -.04em 2%;border-radius:3px;transform:scaleX(0);transform-origin:left center;opacity:.9}
+.final__text .marked.is-visible::before{animation:marker-draw .9s cubic-bezier(.2,.7,.2,1) forwards}
+.final__text .marked--purple::before{background:linear-gradient(90deg,rgba(151,105,224,.18),rgba(190,151,255,.72),rgba(151,105,224,.38))}
+.final__text .marked--gold::before{background:linear-gradient(90deg,rgba(246,200,106,.18),rgba(246,200,106,.78),rgba(255,231,169,.42))}
+.final__text .marked--underline::before{inset:auto -.02em -.12em;height:2px;border-radius:99px;background:linear-gradient(90deg,#a879ef,#e5c5ff);transform:scaleX(0)}
+.final__text .marked--glow.is-visible{animation:marked-glow 1.25s ease-out both}
+.final__text .marked--sweep{background-image:linear-gradient(105deg,transparent 0%,transparent 38%,rgba(255,239,190,.95) 50%,transparent 62%,transparent 100%);background-size:240% 100%;background-position:120% 0;background-repeat:no-repeat}
+.final__text .marked--sweep.is-visible{animation:marked-sweep 1.35s ease-out both}
+.final__text .marked--plans{color:#ffe5a3;font-weight:700;letter-spacing:.055em;text-shadow:0 0 14px rgba(246,200,106,.34)}
+@keyframes marker-draw{to{transform:scaleX(1)}}
+@keyframes marked-glow{0%{text-shadow:0 0 0 rgba(246,200,106,0)}35%{text-shadow:0 0 18px rgba(246,200,106,.95),0 0 34px rgba(246,200,106,.4)}100%{text-shadow:0 0 8px rgba(246,200,106,.24)}}
+@keyframes marked-sweep{to{background-position:-120% 0}}
+@media(prefers-reduced-motion:reduce){.final__text .marked::before{transform:scaleX(1);animation:none!important}.final__text .marked--sweep{background-image:none}.final__text .marked--glow{text-shadow:none!important}}
 .final__text p:first-child{font-size:clamp(1.8rem,5vw,2.5rem);letter-spacing:.025em;text-shadow:0 0 22px rgba(246,200,106,.28)}
 .gift-reveal{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 54%,rgba(94,53,145,.48),rgba(12,6,24,.97) 72%);opacity:1;transition:opacity .8s ease}
 .gift-reveal.is-closing{opacity:0;pointer-events:none}
@@ -264,8 +280,26 @@ const stageGame = $('#stage-game'), stageAudio = $('#stage-audio'), stageChar = 
 
 /* ---------- Texto (.txt -> HTML) ---------- */
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const renderText = raw => raw.replace(/\r\n/g,'\n').trim().split(/\n{2,}/).map(p =>
-  '<p>' + esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>') + '</p>').join('');
+const renderText = (raw, highlightFinal = false) => raw.replace(/\r\n/g,'\n').trim().split(/\n{2,}/).map(p => {
+  let text = esc(p);
+  if (highlightFinal) {
+    const marks = [
+      ['eu tenho muito orgulho de você','purple'],
+      ['eu não desisti de vocês','gold glow'],
+      ['eu acompanho, observo e me importo','underline'],
+      ['executar seus PLANOS','underline plans'],
+      ['seja melhor do que eu fui','sweep'],
+      ['superar a própria versão de ontem','purple'],
+      ['construiu algo seu','gold'],
+      ['com orgulho, responsabilidade e amor','gold glow']
+    ];
+    for (const [phrase, style] of marks) {
+      text = text.replace(new RegExp(phrase, 'i'), match =>
+        '<span class="marked ' + style.split(' ').map(x => 'marked--' + x).join(' ') + '">' + match + '</span>');
+    }
+  }
+  return '<p>' + text.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>') + '</p>';
+}).join('');
 
 /* ---------- Transições suaves ---------- */
 async function swap(from, to, prepare, onShown){
@@ -380,7 +414,7 @@ async function openFinalGift(){
   const entries = paragraphs.map((p,i) => p.animate(
     [{opacity:0,transform:'translateY(24px)',filter:'blur(5px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}],
     {duration:850,delay:i*230,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'}
-  ).finished);
+  ).finished.then(() => p.querySelectorAll('.marked').forEach(mark => mark.classList.add('is-visible'))));
   if (button) entries.push(button.animate(
     [{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],
     {duration:750,delay:paragraphs.length*230+180,easing:'ease-out',fill:'both'}
@@ -521,7 +555,7 @@ $('#next').addEventListener('click', async () => {
   } else {
     await swap(stageChar, stageFinal,
       () => {
-        $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>';
+        $('#final-text').innerHTML = renderText(TEXTS.final, true) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>';
         const gift = $('#gift-reveal');
         gift.hidden = false;
         gift.classList.remove('is-opening','is-closing','is-unlocked','is-tapping');
