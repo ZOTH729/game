@@ -93,6 +93,42 @@ main{position:relative;z-index:1}
 .final__text p:first-child{font-size:1.7rem;color:var(--gold)}
 .final__text p:last-child{font-style:italic;color:var(--gold)}
 
+/* Entrada da mensagem principal: presente e vagalumes */
+.stage--final{position:relative;min-height:100dvh;overflow:clip}
+.final{position:relative;z-index:1}
+.fireflies{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.firefly{position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:#fff4b0;opacity:0;box-shadow:0 0 7px 2px rgba(255,235,145,.7),0 0 18px 5px rgba(191,153,255,.32);animation:firefly-drift var(--travel) ease-in-out var(--delay) infinite alternate,firefly-blink var(--blink) ease-in-out var(--delay) infinite}
+.firefly::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,rgba(255,238,160,.3),transparent 70%)}
+@keyframes firefly-drift{0%{transform:translate3d(0,0,0)}35%{transform:translate3d(var(--dx),calc(var(--dy)*-.35),0)}70%{transform:translate3d(calc(var(--dx)*-.45),var(--dy),0)}100%{transform:translate3d(var(--dx),var(--dy),0)}}
+@keyframes firefly-blink{0%,100%{opacity:.08;filter:brightness(.8)}35%{opacity:.85;filter:brightness(1.5)}58%{opacity:.25;filter:brightness(1)}78%{opacity:.7;filter:brightness(1.4)}}
+.final__art img{transform-origin:center center}
+.final__text p{position:relative}
+.final__text p:first-child{font-size:clamp(1.8rem,5vw,2.5rem);letter-spacing:.025em;text-shadow:0 0 22px rgba(246,200,106,.28)}
+.gift-reveal{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 54%,rgba(94,53,145,.48),rgba(12,6,24,.97) 72%);opacity:1;transition:opacity .8s ease}
+.gift-reveal.is-closing{opacity:0;pointer-events:none}
+.gift{position:relative;width:clamp(150px,32vw,220px);height:clamp(150px,32vw,220px);display:grid;place-items:end center;filter:drop-shadow(0 22px 28px rgba(0,0,0,.45));animation:gift-arrive .9s cubic-bezier(.2,.8,.2,1) both}
+.gift__box{position:absolute;bottom:10%;width:76%;height:57%;border-radius:9px;background:linear-gradient(135deg,#a77be9,#63369b 65%,#48236f);border:2px solid rgba(235,214,255,.65);box-shadow:inset 0 0 24px rgba(255,255,255,.16)}
+.gift__box::before{content:"";position:absolute;left:40%;top:0;width:20%;height:100%;background:linear-gradient(90deg,#f9df9b,#fff0bf,#dcae55)}
+.gift__box::after{content:"";position:absolute;left:0;top:42%;width:100%;height:16%;background:linear-gradient(#f9df9b,#dcae55)}
+.gift__lid{position:absolute;z-index:2;bottom:64%;width:86%;height:18%;border-radius:8px;background:linear-gradient(135deg,#c19af5,#8252bc);border:2px solid rgba(255,239,199,.85);transform-origin:12% 90%;box-shadow:0 5px 14px rgba(0,0,0,.25)}
+.gift__lid::before{content:"";position:absolute;left:44%;top:0;width:12%;height:100%;background:linear-gradient(90deg,#f9df9b,#fff0bf,#dcae55)}
+.gift__bow{position:absolute;z-index:3;bottom:78%;width:48%;height:24%}
+.gift__bow::before,.gift__bow::after{content:"";position:absolute;top:8%;width:48%;height:76%;border:7px solid #f7d98e;border-radius:70% 70% 15% 70%;box-shadow:0 0 12px rgba(255,224,151,.35)}
+.gift__bow::before{left:0;transform:rotate(28deg)}
+.gift__bow::after{right:0;transform:scaleX(-1) rotate(28deg)}
+.gift-reveal.is-opening .gift__lid{animation:lid-open 1.15s .65s cubic-bezier(.2,.7,.2,1) forwards}
+.gift-reveal.is-opening .gift__bow{animation:bow-pop .65s .7s ease-out both}
+.gift-reveal.is-opening .gift__box{animation:box-glow 1.4s .7s ease-in-out both}
+.gift__shine{position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,rgba(255,239,184,.55),rgba(190,147,255,.18) 28%,transparent 68%);opacity:0;transform:scale(.2)}
+.gift-reveal.is-opening .gift__shine{animation:gift-shine 1.8s .8s ease-out both}
+.gift__caption{position:absolute;top:calc(100% + 30px);width:max-content;color:#f8e6b8;font:italic 1.15rem var(--serif);letter-spacing:.08em;opacity:0;animation:caption-appear .8s 1.25s ease forwards}
+@keyframes gift-arrive{from{opacity:0;transform:translateY(30px) scale(.78)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes lid-open{0%{transform:rotate(0) translateY(0)}65%{transform:rotate(-32deg) translate(-12px,-26px)}100%{transform:rotate(-48deg) translate(-18px,-35px)}}
+@keyframes bow-pop{0%{transform:scale(1)}55%{transform:scale(1.25) translateY(-8px)}100%{transform:scale(.9) translateY(-3px);opacity:.7}}
+@keyframes box-glow{0%,100%{box-shadow:inset 0 0 24px rgba(255,255,255,.16)}50%{box-shadow:inset 0 0 42px rgba(255,235,174,.7),0 0 38px rgba(231,194,255,.6)}}
+@keyframes gift-shine{0%{opacity:0;transform:scale(.2)}35%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+@keyframes caption-appear{to{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.firefly{animation:none;opacity:.25}.gift-reveal,.gift,.gift__lid,.gift__bow,.gift__box,.gift__shine,.gift__caption{animation:none!important;transition:none!important}.gift__lid{transform:rotate(-42deg) translate(-14px,-28px)}.gift__caption{opacity:1}}
 /* Som */
 .sound{position:fixed;z-index:10;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:1px solid rgba(212,191,255,.3);background:rgba(42,21,80,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center;transition:transform .25s var(--ease)}
 .sound:hover{transform:scale(1.08)}
@@ -146,6 +182,16 @@ main{position:relative;z-index:1}
   </section>
 
   <section class="stage stage--final" id="stage-final" hidden>
+    <div class="fireflies" id="fireflies" aria-hidden="true"></div>
+    <div class="gift-reveal" id="gift-reveal" aria-hidden="true">
+      <div class="gift">
+        <div class="gift__shine"></div>
+        <div class="gift__box"></div>
+        <div class="gift__lid"></div>
+        <div class="gift__bow"></div>
+        <div class="gift__caption">Um presente para você</div>
+      </div>
+    </div>
     <div class="final">
       <div class="final__art"><img src="Anivers%C3%A1rio%20da%20Laura%20em%20Luzes%20Roxas.png" alt="Imagem principal de aniversário da Laura"></div>
       <div class="final__text" id="final-text"></div>
@@ -215,6 +261,43 @@ function reveal(root, base){
   [...root.children].forEach((el,i) => el.animate(
     [{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
     {duration:700,delay:base+Math.min(i*130,900),easing:'ease-out',fill:'backwards'}));
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve, dur(ms)));
+async function openFinalGift(){
+  const gift = $('#gift-reveal');
+  const art = $('.final__art');
+  const text = $('#final-text');
+  const paragraphs = [...text.querySelectorAll('p')];
+  const button = text.querySelector('button');
+
+  if (!reduce){
+    gift.classList.add('is-opening');
+    await wait(2250);
+    gift.classList.add('is-closing');
+    await wait(850);
+  }
+  gift.hidden = true;
+
+  if (reduce){
+    art.style.opacity = '1';
+    text.style.opacity = '1';
+    return;
+  }
+
+  await art.animate(
+    [{opacity:0,transform:'scale(1.055) translateY(18px)',filter:'brightness(.55)'},{opacity:1,transform:'scale(1) translateY(0)',filter:'brightness(1)'}],
+    {duration:1500,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}
+  ).finished;
+
+  const entries = paragraphs.map((p,i) => p.animate(
+    [{opacity:0,transform:'translateY(24px)',filter:'blur(5px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}],
+    {duration:850,delay:i*230,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'}
+  ).finished);
+  if (button) entries.push(button.animate(
+    [{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:750,delay:paragraphs.length*230+180,easing:'ease-out',fill:'both'}
+  ).finished);
+  await Promise.all(entries);
 }
 
 /* ---------- Música: só começa ao terminar o jogo ---------- */
@@ -330,12 +413,30 @@ $('#next').addEventListener('click', async () => {
     });
   } else {
     await swap(stageChar, stageFinal,
-      () => { $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>'; },
-      () => { reveal($('.final__art'),120); reveal($('#final-text'),260); }
+      () => {
+        $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>';
+        const gift = $('#gift-reveal');
+        gift.hidden = false;
+        gift.classList.remove('is-opening','is-closing');
+        $('.final__art').style.opacity = '0';
+        $('#final-text').style.opacity = '1';
+      }
     );
+    await openFinalGift();
   }
   busy = false;
 });
+
+$('#fireflies').innerHTML = Array.from({length:22},(_,i) => {
+  const x = 4 + Math.random()*92;
+  const y = 5 + Math.random()*90;
+  const dx = (Math.random()*150-75).toFixed(0)+'px';
+  const dy = (Math.random()*130-65).toFixed(0)+'px';
+  const travel = (5+Math.random()*7).toFixed(2)+'s';
+  const blink = (2.4+Math.random()*3.6).toFixed(2)+'s';
+  const delay = (-Math.random()*9).toFixed(2)+'s';
+  return `<i class="firefly" style="--x:${x}%;--y:${y}%;--dx:${dx};--dy:${dy};--travel:${travel};--blink:${blink};--delay:${delay}"></i>`;
+}).join('');
 
 $('#final-text').addEventListener('click', async event => {
   if (event.target.id !== 'next-postcredits' || busy) return;
