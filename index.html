@@ -83,8 +83,9 @@ main{position:relative;z-index:1}
 .stage--final{background:var(--night);display:block;padding:0}
 .final{max-width:680px;margin:0 auto}
 .stage--postcredits{background:var(--night);min-height:100dvh;padding:clamp(20px,5vw,56px);display:flex;align-items:center;justify-content:center}
-.postcredits{width:min(900px,100%);margin:0 auto}
-.postcredits img{display:block;width:100%;height:auto;max-height:88dvh;object-fit:contain}
+.postcredits{position:relative;width:min(900px,100%);margin:0 auto;isolation:isolate}
+.postcredits::before{content:"";position:absolute;z-index:-1;inset:-9%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(168,120,255,.3) 0%,rgba(95,55,145,.16) 48%,rgba(21,11,38,0) 76%);filter:blur(28px)}
+.postcredits img{display:block;width:100%;height:auto;max-height:88dvh;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 82% 82% at center,#000 58%,rgba(0,0,0,.92) 72%,rgba(0,0,0,.48) 88%,transparent 100%);mask-image:radial-gradient(ellipse 82% 82% at center,#000 58%,rgba(0,0,0,.92) 72%,rgba(0,0,0,.48) 88%,transparent 100%);}
 .final__art{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .final__art img{display:block;width:100%;height:auto}
 .final__art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(to bottom,rgba(21,11,38,0),rgba(21,11,38,.6) 40%,rgba(21,11,38,.93) 78%,var(--night))}
@@ -161,7 +162,7 @@ main{position:relative;z-index:1}
 <body>
 <div class="bg" aria-hidden="true"></div>
 <div class="sparkles" id="sparkles" aria-hidden="true"></div>
-<audio id="bgm" src="audio.mp3" preload="auto" loop></audio>
+<audio id="bgm" src="audio.mp3" preload="auto" playsinline loop></audio>
 
 <button class="sound is-off" id="sound" type="button" aria-label="Pausar ou tocar a música" hidden>
   <svg class="on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
@@ -389,9 +390,20 @@ function playMusic(){
   bgm.volume = 0;
   return bgm.play().then(() => { setSound(true); soundBtn.classList.remove('needs-tap'); fadeTo(.75, dur(3000)); });
 }
-function startMusic(){            // chamada dentro do clique que conclui o jogo (permite autoplay)
+function startMusic(){            // inicia no próprio clique que revela o último par
   soundBtn.hidden = false;
-  playMusic().catch(() => soundBtn.classList.add('needs-tap'));
+  bgm.volume = 0;
+  const playback = bgm.play();
+  if (playback && typeof playback.then === 'function') {
+    playback.then(() => {
+      setSound(true);
+      soundBtn.classList.remove('needs-tap');
+      fadeTo(.75, dur(3000));
+    }).catch(() => soundBtn.classList.add('needs-tap'));
+  } else {
+    setSound(true);
+    fadeTo(.75, dur(3000));
+  }
 }
 soundBtn.addEventListener('click', () => {
   if (bgm.paused) playMusic().catch(()=>{});
