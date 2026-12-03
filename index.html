@@ -121,7 +121,18 @@ main{position:relative;z-index:1}
 .gift-reveal.is-opening .gift__box{animation:box-glow 1.4s .7s ease-in-out both}
 .gift__shine{position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,rgba(255,239,184,.55),rgba(190,147,255,.18) 28%,transparent 68%);opacity:0;transform:scale(.2)}
 .gift-reveal.is-opening .gift__shine{animation:gift-shine 1.8s .8s ease-out both}
-.gift__caption{position:absolute;top:calc(100% + 30px);width:max-content;color:#f8e6b8;font:italic 1.15rem var(--serif);letter-spacing:.08em;opacity:0;animation:caption-appear .8s 1.25s ease forwards}
+.gift__caption{position:absolute;top:calc(100% + 24px);width:max-content;color:#f8e6b8;font:italic 1.05rem var(--serif);letter-spacing:.04em;text-align:center;opacity:0;animation:caption-appear .8s .4s ease forwards}
+.gift__chains{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .35s ease,transform .55s ease}
+.gift__chains::before,.gift__chains::after{content:"";position:absolute;left:50%;top:20%;width:112%;height:9px;border:2px solid #c8c8d8;border-radius:99px;background:repeating-linear-gradient(90deg,#55556b 0 7px,#c5c5d5 7px 12px);box-shadow:0 2px 7px #080511;transform-origin:center}
+.gift__chains::before{transform:translateX(-50%) rotate(42deg)}
+.gift__chains::after{transform:translateX(-50%) rotate(-42deg)}
+.gift-reveal.is-unlocked .gift__chains{opacity:0;transform:scale(1.3) rotate(12deg)}
+.gift__prompt{position:absolute;top:calc(100% + 88px);width:max-content;max-width:90vw;color:rgba(255,244,220,.9);font:700 .83rem var(--sans);text-align:center;letter-spacing:.04em}
+.gift__meter{position:absolute;top:calc(100% + 116px);width:min(230px,75vw);height:10px;border:1px solid rgba(255,235,190,.65);border-radius:99px;background:rgba(15,8,27,.8);padding:2px;overflow:hidden;box-shadow:0 0 14px rgba(196,158,255,.22)}
+.gift__meter-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b78cf2,#ffe6a0);box-shadow:0 0 10px rgba(255,224,151,.7);transition:width .08s linear}
+.gift-reveal.is-unlocked .gift__prompt,.gift-reveal.is-unlocked .gift__meter{opacity:0;transition:opacity .25s}
+.gift-reveal.is-tapping .gift{animation:gift-rattle .12s linear}
+@keyframes gift-rattle{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
 @keyframes gift-arrive{from{opacity:0;transform:translateY(30px) scale(.78)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes lid-open{0%{transform:rotate(0) translateY(0)}65%{transform:rotate(-32deg) translate(-12px,-26px)}100%{transform:rotate(-48deg) translate(-18px,-35px)}}
 @keyframes bow-pop{0%{transform:scale(1)}55%{transform:scale(1.25) translateY(-8px)}100%{transform:scale(.9) translateY(-3px);opacity:.7}}
@@ -186,10 +197,13 @@ main{position:relative;z-index:1}
     <div class="gift-reveal" id="gift-reveal" aria-hidden="true">
       <div class="gift">
         <div class="gift__shine"></div>
+        <div class="gift__chains"></div>
         <div class="gift__box"></div>
         <div class="gift__lid"></div>
         <div class="gift__bow"></div>
         <div class="gift__caption">Um presente para você</div>
+        <div class="gift__prompt">Toque rapidamente para soltar as correntes</div>
+        <div class="gift__meter" role="progressbar" aria-label="Força para abrir o presente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="gift__meter-fill"></div></div>
       </div>
     </div>
     <div class="final">
@@ -263,6 +277,61 @@ function reveal(root, base){
     {duration:700,delay:base+Math.min(i*130,900),easing:'ease-out',fill:'backwards'}));
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, dur(ms)));
+function waitForGiftUnlock(){
+  const overlay = $('#gift-reveal');
+  const meter = overlay.querySelector('.gift__meter');
+  const fill = overlay.querySelector('.gift__meter-fill');
+  const prompt = overlay.querySelector('.gift__prompt');
+  let progress = 0, lastTap = 0, raf = 0, done = false, resolveUnlock;
+  const required = 100;
+  const decayPerSecond = 48;
+  const unlock = new Promise(resolve => { resolveUnlock = resolve; });
+
+  const paint = () => {
+    fill.style.width = progress + '%';
+    meter.setAttribute('aria-valuenow', String(Math.round(progress)));
+  };
+  const tick = now => {
+    if (done) return;
+    if (lastTap){
+      const elapsed = Math.min(80, now-lastTap);
+      progress = Math.max(0, progress - decayPerSecond*elapsed/1000);
+      lastTap = now;
+      paint();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const tap = event => {
+    if (done || (event.type === 'keydown' && !['Enter',' '].includes(event.key))) return;
+    if (event.type === 'keydown') event.preventDefault();
+    if (event.cancelable) event.preventDefault();
+    progress = Math.min(required,progress+22);
+    lastTap = performance.now();
+    overlay.classList.remove('is-tapping');
+    void overlay.offsetWidth;
+    overlay.classList.add('is-tapping');
+    paint();
+    if (progress >= required){
+      done = true;
+      cancelAnimationFrame(raf);
+      overlay.classList.remove('is-tapping');
+      overlay.classList.add('is-unlocked');
+      meter.setAttribute('aria-valuenow','100');
+      prompt.textContent = 'As correntes se soltaram!';
+      overlay.removeEventListener('pointerdown',tap);
+      overlay.removeEventListener('keydown',tap);
+      resolveUnlock();
+    }
+  };
+  overlay.addEventListener('pointerdown',tap);
+  overlay.addEventListener('keydown',tap);
+  overlay.tabIndex = 0;
+  overlay.setAttribute('role','button');
+  overlay.setAttribute('aria-label','Toque rapidamente para abrir o presente');
+  paint();
+  raf = requestAnimationFrame(tick);
+  return unlock;
+}
 async function openFinalGift(){
   const gift = $('#gift-reveal');
   const art = $('.final__art');
@@ -271,10 +340,13 @@ async function openFinalGift(){
   const button = text.querySelector('button');
 
   if (!reduce){
+    await waitForGiftUnlock();
     gift.classList.add('is-opening');
-    await wait(2250);
+    await wait(1450);
     gift.classList.add('is-closing');
     await wait(850);
+  } else {
+    gift.classList.add('is-unlocked','is-opening');
   }
   gift.hidden = true;
 
@@ -417,7 +489,10 @@ $('#next').addEventListener('click', async () => {
         $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>';
         const gift = $('#gift-reveal');
         gift.hidden = false;
-        gift.classList.remove('is-opening','is-closing');
+        gift.classList.remove('is-opening','is-closing','is-unlocked','is-tapping');
+        gift.querySelector('.gift__meter-fill').style.width = '0';
+        gift.querySelector('.gift__meter').setAttribute('aria-valuenow','0');
+        gift.querySelector('.gift__prompt').textContent = 'Toque rapidamente para soltar as correntes';
         $('.final__art').style.opacity = '0';
         $('#final-text').style.opacity = '1';
       }
