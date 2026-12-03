@@ -52,14 +52,27 @@ main{position:relative;z-index:1}
 .char{width:min(1080px,100%);display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(24px,5vw,72px);align-items:center}
 .char__figure{position:relative;display:grid;place-items:center;margin:0}
 .char__figure::before{content:"";position:absolute;inset:6%;background:radial-gradient(closest-side,rgba(168,120,255,.4),transparent 72%)}
-.char__img{position:relative;width:100%;max-height:min(64vh,560px);object-fit:contain;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45));animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-8px)}}
-.tag{position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotate(-3deg);background:var(--paper);color:var(--plum);padding:.4rem 1.1rem;border-radius:4px;font:italic 400 1.2rem var(--serif);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.char__img{position:relative;width:100%;max-height:min(64vh,560px);object-fit:contain;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45));transform-origin:50% 85%}
+.char__img.char--mae{animation:mae-motion 6.2s ease-in-out infinite}
+.char__img.char--yuri{animation:yuri-motion 3.8s ease-in-out infinite}
+.char__img.char--gabriel{animation:gabriel-motion 5.4s ease-in-out infinite}
+.char__img.char--nandos{animation:nandos-motion 6.8s ease-in-out infinite}
+@keyframes mae-motion{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-1deg)}55%{transform:translateY(-8px) rotate(1deg)}80%{transform:translateY(-2px) rotate(0)}}
+@keyframes yuri-motion{0%,100%{transform:translateY(0) rotate(0)}18%{transform:translateY(-5px) rotate(1.5deg)}36%{transform:translateY(0) rotate(-1deg)}52%{transform:translateY(-11px) rotate(0)}68%{transform:translateY(-2px) rotate(1deg)}}
+@keyframes gabriel-motion{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-3px) rotate(-.7deg)}65%{transform:translateY(-6px) rotate(.7deg)}}
+@keyframes nandos-motion{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-7px) rotate(-.8deg)}60%{transform:translateY(-4px) rotate(.8deg)}}
+.char__figure::before{animation:glow-breathe 5s ease-in-out infinite}
+@keyframes glow-breathe{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.tag{position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotate(-3deg);background:var(--paper);color:var(--plum);padding:.4rem 1.1rem;border-radius:4px;font:italic 400 1.2rem var(--serif);box-shadow:0 6px 14px rgba(0,0,0,.35);animation:tag-bob 4.5s ease-in-out infinite}
+@keyframes tag-bob{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -4px;rotate:-1deg}}
 .card{background:linear-gradient(180deg,rgba(58,31,107,.74),rgba(36,19,66,.86));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(212,191,255,.18);border-radius:26px;padding:clamp(22px,3.2vw,38px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .msg p,.final__text p{margin:0 0 1.1em;font:400 clamp(1.02rem,2.4vw,1.12rem)/1.8 var(--serif)}
 .msg .sign{font-style:italic;color:var(--gold)}
 .btn{margin-top:.6rem;border:0;border-radius:999px;background:var(--gold);color:var(--plum);font-weight:700;font-size:1.05rem;padding:.85rem 2rem;cursor:pointer;box-shadow:0 8px 20px rgba(246,200,106,.25);transition:transform .25s var(--ease),box-shadow .25s}
+.btn{position:relative;overflow:hidden}
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(246,200,106,.35)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.28) 48%,transparent 70%);transform:translateX(-130%);transition:transform .65s var(--ease)}
+.btn:hover::after{transform:translateX(130%)}
 .btn:active{transform:scale(.97)}
 .dots{display:flex;gap:10px;justify-content:center;list-style:none;margin:0;padding:0;position:absolute;bottom:clamp(14px,3vw,28px);left:0;right:0}
 .dots li{width:9px;height:9px;border-radius:50%;background:rgba(212,191,255,.3);transition:background .5s,transform .5s}
@@ -181,8 +194,10 @@ const renderText = raw => raw.replace(/\r\n/g,'\n').trim().split(/\n{2,}/).map(p
 /* ---------- Transições suaves ---------- */
 async function swap(from, to, prepare, onShown){
   if (!from.hidden){
-    await from.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],
-      {duration:dur(500),easing:'ease',fill:'forwards'}).finished;
+    await from.animate(
+      [{opacity:1,transform:'translateX(0) scale(1)'},{opacity:0,transform:'translateX(-34px) scale(.985)'}],
+      {duration:dur(420),easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}
+    ).finished;
     from.hidden = true;
     from.getAnimations().forEach(a => a.cancel());
   }
@@ -190,8 +205,10 @@ async function swap(from, to, prepare, onShown){
   to.hidden = false;
   window.scrollTo(0,0);
   if (onShown) onShown();
-  await to.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],
-    {duration:dur(800),easing:'cubic-bezier(.2,.7,.2,1)'}).finished;
+  await to.animate(
+    [{opacity:0,transform:'translateX(34px) scale(.985)'},{opacity:1,transform:'translateX(0) scale(1)'}],
+    {duration:dur(720),easing:'cubic-bezier(.2,.7,.2,1)'}
+  ).finished;
 }
 function reveal(root, base){
   if (reduce) return;
@@ -283,7 +300,10 @@ async function burst(){
 async function finishGame(){
   status.textContent = 'Você encontrou todos os pares!';
   await burst();
-  await swap(stageGame, stageChar, () => showChar(0), () => reveal($('#char-msg'),300));
+  await swap(stageGame, stageChar, () => showChar(0), () => {
+    reveal($('.char__figure'),120);
+    reveal($('.card'),260);
+  });
 }
 
 /* ---------- Personagens ---------- */
@@ -291,6 +311,8 @@ let idx = 0, busy = false;
 async function showChar(i){
   idx = i;
   const c = CHARS[i], img = $('#char-img');
+  img.classList.remove('char--mae','char--yuri','char--gabriel','char--nandos');
+  img.classList.add(`char--${c.key}`);
   img.src = src(c.img);
   img.alt = `Ilustração de ${c.name}`;
   await img.decode().catch(()=>{});
@@ -301,15 +323,24 @@ async function showChar(i){
 $('#next').addEventListener('click', async () => {
   if (busy) return;
   busy = true;
-  if (idx < CHARS.length-1) await swap(stageChar, stageChar, () => showChar(idx+1), () => reveal($('#char-msg'),300));
-  else await swap(stageChar, stageFinal, () => { $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>'; });
+  if (idx < CHARS.length-1) {
+    await swap(stageChar, stageChar, () => showChar(idx+1), () => {
+      reveal($('.char__figure'),120);
+      reveal($('.card'),260);
+    });
+  } else {
+    await swap(stageChar, stageFinal,
+      () => { $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>'; },
+      () => { reveal($('.final__art'),120); reveal($('#final-text'),260); }
+    );
+  }
   busy = false;
 });
 
 $('#final-text').addEventListener('click', async event => {
   if (event.target.id !== 'next-postcredits' || busy) return;
   busy = true;
-  await swap(stageFinal, stagePostcredits);
+  await swap(stageFinal, stagePostcredits, null, () => reveal($('.postcredits'),180));
   busy = false;
 });
 
