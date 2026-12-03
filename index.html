@@ -89,6 +89,18 @@ main{position:relative;z-index:1}
 /* Final */
 .stage--final{background:var(--night);display:block;padding:0}
 .final{max-width:680px;margin:0 auto}
+.stage--credits{position:relative;min-height:100dvh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at center,rgba(74,42,112,.32),var(--night) 72%);text-align:center}
+.credits-roll{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:clamp(28px,6vh,58px);padding:100dvh 18px 35vh;animation:credits-rise 19s linear forwards}
+.credits-kicker,.credits-end{margin:0;color:var(--gold);font:italic clamp(1.1rem,3vw,1.5rem) var(--serif);letter-spacing:.06em}
+.credit-line{width:min(760px,100%);min-height:clamp(100px,18vh,170px);display:grid;grid-template-columns:minmax(70px,1fr) minmax(150px,1.4fr) minmax(70px,1fr);align-items:center;gap:clamp(8px,3vw,28px)}
+.credit-line img{width:100%;height:clamp(90px,17vh,160px);object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.4));animation:credit-chibi 2.8s ease-in-out infinite}
+.credit-line img:last-child{animation-delay:-1.4s}
+.credit-line p{margin:0;color:var(--paper);font:italic clamp(1.05rem,3.2vw,1.65rem)/1.5 var(--serif);text-shadow:0 0 18px rgba(212,191,255,.35)}
+.credit-line strong{font-size:1.35em;color:var(--gold);font-weight:600}
+.credit-line small{display:block;font:600 .72rem var(--sans);color:var(--lilac);margin-top:5px}
+@keyframes credits-rise{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+@keyframes credit-chibi{0%,100%{transform:translateY(5px) rotate(-3deg);opacity:.72}50%{transform:translateY(-12px) rotate(3deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.credits-roll{animation:none;position:relative;padding:30px 18px;gap:18px}.stage--credits{height:auto;min-height:100dvh}.credit-line img{animation:none}}
 .stage--postcredits{background:var(--night);min-height:100dvh;padding:clamp(20px,5vw,56px);display:flex;align-items:center;justify-content:center}
 .postcredits{position:relative;width:min(900px,100%);margin:0 auto;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,30px)}
 .postcredits::before{content:"";position:absolute;z-index:-1;inset:-9%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(168,120,255,.3) 0%,rgba(95,55,145,.16) 48%,rgba(21,11,38,0) 76%);filter:blur(28px)}
@@ -245,6 +257,18 @@ main{position:relative;z-index:1}
     </div>
   </section>
 
+  <section class="stage stage--credits" id="stage-credits" hidden aria-label="Créditos finais">
+    <div class="credits-roll" id="credits-roll">
+      <p class="credits-kicker">Uma surpresa feita com carinho</p>
+      <div class="credit-line"><img src="mãe.png" alt=""><p>Com amor,<br><strong>Mãe</strong></p><img src="yuri.png" alt=""></div>
+      <div class="credit-line"><img src="gabriel.png" alt=""><p><strong>Yuri</strong></p><img src="mãe.png" alt=""></div>
+      <div class="credit-line"><img src="yuri.png" alt=""><p><strong>Gabriel</strong></p><img src="gabriel.png" alt=""></div>
+      <div class="credit-line"><img src="nandos.png" alt=""><p><strong>Onsinha</strong><small> nossa gata 🐾</small></p><img src="mãe.png" alt=""></div>
+      <div class="credit-line"><img src="gabriel.png" alt=""><p>Com orgulho,<br><strong>Nandos</strong></p><img src="nandos.png" alt=""></div>
+      <p class="credits-end">Feito especialmente para Laura ♡</p>
+    </div>
+  </section>
+
   <section class="stage stage--postcredits" id="stage-postcredits" hidden aria-label="Pós-créditos">
     <div class="postcredits">
       <img src="coloque%20no%20final%20da%20pagina.jpeg" alt="Ilustração de Fernando com o notebook e Laura mostrando uma prova com nota máxima">
@@ -278,7 +302,7 @@ const dur = ms => reduce ? 1 : ms;
 const $ = s => document.querySelector(s);
 const src = f => encodeURI(f);
 const bgm = $('#bgm'), soundBtn = $('#sound');
-const stageGame = $('#stage-game'), stageAudio = $('#stage-audio'), stageChar = $('#stage-char'), stageFinal = $('#stage-final'), stagePostcredits = $('#stage-postcredits');
+const stageGame = $('#stage-game'), stageAudio = $('#stage-audio'), stageChar = $('#stage-char'), stageFinal = $('#stage-final'), stageCredits = $('#stage-credits'), stagePostcredits = $('#stage-postcredits');
 
 /* ---------- Texto (.txt -> HTML) ---------- */
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -587,7 +611,9 @@ $('#fireflies').innerHTML = Array.from({length:22},(_,i) => {
 $('#final-text').addEventListener('click', async event => {
   if (event.target.id !== 'next-postcredits' || busy) return;
   busy = true;
-  await swap(stageFinal, stagePostcredits, null, () => {
+  await swap(stageFinal, stageCredits);
+  if (!reduce) await wait(19000);
+  await swap(stageCredits, stagePostcredits, null, () => {
     const art = $('.postcredits img');
     const note = $('.postcredits__note');
     if (reduce) {
