@@ -48,6 +48,13 @@ main{position:relative;z-index:1}
 @keyframes shake{25%{translate:-5px}75%{translate:5px}}
 .game__status{margin:clamp(20px,4vw,32px) 0 0;color:var(--lilac)}
 
+/* Tela de início da música */
+.audio-gate{width:min(560px,100%);text-align:center;padding:clamp(28px,6vw,56px);border:1px solid rgba(212,191,255,.2);border-radius:28px;background:linear-gradient(160deg,rgba(58,31,107,.82),rgba(24,12,43,.9));box-shadow:0 24px 70px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.audio-gate__title{font:600 clamp(2rem,6vw,3rem)/1.1 var(--serif);margin:0 0 12px;color:var(--paper)}
+.audio-gate__hint{margin:0 0 28px;color:var(--lilac);font-size:1.05rem}
+.audio-gate__button{font-size:1.12rem;padding:1rem 2.4rem;animation:gate-pulse 1.8s ease-in-out infinite}
+@keyframes gate-pulse{0%,100%{box-shadow:0 8px 20px rgba(246,200,106,.25),0 0 0 0 rgba(246,200,106,0)}50%{box-shadow:0 12px 28px rgba(246,200,106,.4),0 0 0 9px rgba(246,200,106,.08)}}
+
 /* Personagens */
 .char{width:min(1080px,100%);display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(24px,5vw,72px);align-items:center}
 .char__figure{position:relative;display:grid;place-items:center;margin:0}
@@ -179,6 +186,14 @@ main{position:relative;z-index:1}
     </div>
   </section>
 
+  <section class="stage" id="stage-audio" hidden aria-labelledby="audio-gate-title">
+    <div class="audio-gate">
+      <h2 class="audio-gate__title" id="audio-gate-title">Você conseguiu!</h2>
+      <p class="audio-gate__hint">Tem mais uma surpresa esperando por você.</p>
+      <button class="btn audio-gate__button" id="start-surprise" type="button">Clique em mim, bruh</button>
+    </div>
+  </section>
+
   <section class="stage" id="stage-char" hidden>
     <div class="char">
       <figure class="char__figure">
@@ -245,7 +260,7 @@ const dur = ms => reduce ? 1 : ms;
 const $ = s => document.querySelector(s);
 const src = f => encodeURI(f);
 const bgm = $('#bgm'), soundBtn = $('#sound');
-const stageGame = $('#stage-game'), stageChar = $('#stage-char'), stageFinal = $('#stage-final'), stagePostcredits = $('#stage-postcredits');
+const stageGame = $('#stage-game'), stageAudio = $('#stage-audio'), stageChar = $('#stage-char'), stageFinal = $('#stage-final'), stagePostcredits = $('#stage-postcredits');
 
 /* ---------- Texto (.txt -> HTML) ---------- */
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -441,7 +456,7 @@ function pick(card){
     matched++;
     [a,card].forEach(k => { k.el.classList.add('is-matched'); k.el.disabled = true; });
     setStatus();
-    if (matched === CHARS.length){ lock = true; startMusic(); finishGame(); }
+    if (matched === CHARS.length){ lock = true; finishGame(); }
   } else {
     lock = true;
     [a,card].forEach(k => k.el.classList.add('is-miss'));
@@ -467,10 +482,7 @@ async function burst(){
 async function finishGame(){
   status.textContent = 'Você encontrou todos os pares!';
   await burst();
-  await swap(stageGame, stageChar, () => showChar(0), () => {
-    reveal($('.char__figure'),120);
-    reveal($('.card'),260);
-  });
+  await swap(stageGame, stageAudio);
 }
 
 /* ---------- Personagens ---------- */
@@ -487,6 +499,17 @@ async function showChar(i){
   $('#char-msg').innerHTML = renderText(TEXTS[c.key]) + (c.sign ? `<p class="sign">${c.sign}</p>` : '');
   [...$('#dots').children].forEach((d,k) => d.classList.toggle('on', k === i));
 }
+$('#start-surprise').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  startMusic();
+  await swap(stageAudio, stageChar, () => showChar(0), () => {
+    reveal($('.char__figure'),120);
+    reveal($('.card'),260);
+  });
+  busy = false;
+});
+
 $('#next').addEventListener('click', async () => {
   if (busy) return;
   busy = true;
