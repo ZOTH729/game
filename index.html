@@ -69,6 +69,9 @@ main{position:relative;z-index:1}
 /* Final */
 .stage--final{background:var(--night);display:block;padding:0}
 .final{max-width:680px;margin:0 auto}
+.stage--postcredits{background:var(--night);min-height:100dvh;padding:clamp(20px,5vw,56px);display:flex;align-items:center;justify-content:center}
+.postcredits{width:min(900px,100%);margin:0 auto}
+.postcredits img{display:block;width:100%;height:auto;max-height:88dvh;object-fit:contain}
 .final__art{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .final__art img{display:block;width:100%;height:auto}
 .final__art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(to bottom,rgba(21,11,38,0),rgba(21,11,38,.6) 40%,rgba(21,11,38,.93) 78%,var(--night))}
@@ -131,8 +134,14 @@ main{position:relative;z-index:1}
 
   <section class="stage stage--final" id="stage-final" hidden>
     <div class="final">
-      <div class="final__art"><img src="coloque%20no%20final%20da%20pagina.jpeg" alt="Ilustração de Fernando com o notebook e Laura mostrando uma prova com nota máxima"></div>
+      <div class="final__art"><img src="Anivers%C3%A1rio%20da%20Laura%20em%20Luzes%20Roxas.png" alt="Imagem principal de aniversário da Laura"></div>
       <div class="final__text" id="final-text"></div>
+    </div>
+  </section>
+
+  <section class="stage stage--postcredits" id="stage-postcredits" hidden aria-label="Pós-créditos">
+    <div class="postcredits">
+      <img src="coloque%20no%20final%20da%20pagina.jpeg" alt="Ilustração de Fernando com o notebook e Laura mostrando uma prova com nota máxima">
     </div>
   </section>
 </main>
@@ -162,7 +171,7 @@ const dur = ms => reduce ? 1 : ms;
 const $ = s => document.querySelector(s);
 const src = f => encodeURI(f);
 const bgm = $('#bgm'), soundBtn = $('#sound');
-const stageGame = $('#stage-game'), stageChar = $('#stage-char'), stageFinal = $('#stage-final');
+const stageGame = $('#stage-game'), stageChar = $('#stage-char'), stageFinal = $('#stage-final'), stagePostcredits = $('#stage-postcredits');
 
 /* ---------- Texto (.txt -> HTML) ---------- */
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -293,7 +302,14 @@ $('#next').addEventListener('click', async () => {
   if (busy) return;
   busy = true;
   if (idx < CHARS.length-1) await swap(stageChar, stageChar, () => showChar(idx+1), () => reveal($('#char-msg'),300));
-  else await swap(stageChar, stageFinal, () => { $('#final-text').innerHTML = renderText(TEXTS.final); });
+  else await swap(stageChar, stageFinal, () => { $('#final-text').innerHTML = renderText(TEXTS.final) + '<button class="btn" id="next-postcredits" type="button">Continuar</button>'; });
+  busy = false;
+});
+
+$('#final-text').addEventListener('click', async event => {
+  if (event.target.id !== 'next-postcredits' || busy) return;
+  busy = true;
+  await swap(stageFinal, stagePostcredits);
   busy = false;
 });
 
