@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#150b26">
+<title>Feliz aniversário, Laura!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#150b26;--plum:#2a1550;--lilac:#d4bfff;--gold:#f6c86a;--paper:#fbf3ea;--text:#f3eaff;
+--serif:"Fraunces","Iowan Old Style",Georgia,serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--night);color:var(--text);font-family:var(--sans)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lilac);outline-offset:3px}
+
+.bg{position:fixed;inset:0;background:url("Anivers%C3%A1rio%20da%20Laura%20em%20Luzes%20Roxas.png") center/cover;filter:blur(10px);transform:scale(1.06)}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,11,38,.8),rgba(21,11,38,.92))}
+.sparkles i{position:fixed;width:4px;height:4px;border-radius:50%;background:var(--lilac);opacity:.25;animation:twinkle 5s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.7;transform:scale(1.6)}}
+
+main{position:relative;z-index:1}
+.stage{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,4vw,48px) clamp(16px,4vw,48px)}
+
+/* Jogo da memória */
+.game{width:min(720px,100%);text-align:center}
+.game h1{font:600 clamp(2rem,6vw,3rem)/1.1 var(--serif);margin:0 0 .5rem}
+.game__hint{margin:0 0 clamp(20px,4vw,32px);color:var(--lilac);font-size:1.05rem}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,18px)}
+.mem{all:unset;box-sizing:border-box;aspect-ratio:4/5;perspective:900px;cursor:pointer;border-radius:16px}
+.mem:focus-visible{outline:3px solid var(--lilac);outline-offset:3px}
+.mem__inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.mem{position:relative}
+.mem.is-flipped .mem__inner{transform:rotateY(180deg)}
+.mem__face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:grid;place-items:center}
+.mem__back{background:linear-gradient(rgba(42,21,80,.55),rgba(21,11,38,.8)),url("Anivers%C3%A1rio%20da%20Laura%20em%20Luzes%20Roxas.png") 50% 20%/320%;border:2px solid rgba(212,191,255,.35);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.mem__back::after{content:"♡";color:var(--gold);font-size:clamp(1.4rem,5vw,2.2rem)}
+.mem:not(.is-flipped):hover .mem__back{transform:translateY(-4px)}
+.mem__front{transform:rotateY(180deg);background:linear-gradient(160deg,#f1e8ff,#cdb4ff);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.mem__front img{width:100%;height:100%;object-fit:contain;padding:8%;pointer-events:none}
+.mem.is-matched .mem__front{box-shadow:0 0 0 3px var(--gold),0 0 28px rgba(246,200,106,.5);transition:box-shadow .6s ease}
+.mem.is-miss .mem__inner{animation:shake .45s .6s}
+@keyframes shake{25%{translate:-5px}75%{translate:5px}}
+.game__status{margin:clamp(20px,4vw,32px) 0 0;color:var(--lilac)}
+
+/* Personagens */
+.char{width:min(1080px,100%);display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(24px,5vw,72px);align-items:center}
+.char__figure{position:relative;display:grid;place-items:center;margin:0}
+.char__figure::before{content:"";position:absolute;inset:6%;background:radial-gradient(closest-side,rgba(168,120,255,.4),transparent 72%)}
+.char__img{position:relative;width:100%;max-height:min(64vh,560px);object-fit:contain;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.tag{position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotate(-3deg);background:var(--paper);color:var(--plum);padding:.4rem 1.1rem;border-radius:4px;font:italic 400 1.2rem var(--serif);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.card{background:linear-gradient(180deg,rgba(58,31,107,.74),rgba(36,19,66,.86));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(212,191,255,.18);border-radius:26px;padding:clamp(22px,3.2vw,38px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.msg p,.final__text p{margin:0 0 1.1em;font:400 clamp(1.02rem,2.4vw,1.12rem)/1.8 var(--serif)}
+.msg .sign{font-style:italic;color:var(--gold)}
+.btn{margin-top:.6rem;border:0;border-radius:999px;background:var(--gold);color:var(--plum);font-weight:700;font-size:1.05rem;padding:.85rem 2rem;cursor:pointer;box-shadow:0 8px 20px rgba(246,200,106,.25);transition:transform .25s var(--ease),box-shadow .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(246,200,106,.35)}
+.btn:active{transform:scale(.97)}
+.dots{display:flex;gap:10px;justify-content:center;list-style:none;margin:0;padding:0;position:absolute;bottom:clamp(14px,3vw,28px);left:0;right:0}
+.dots li{width:9px;height:9px;border-radius:50%;background:rgba(212,191,255,.3);transition:background .5s,transform .5s}
+.dots li.on{background:var(--gold);transform:scale(1.35)}
+#stage-char{position:relative;padding-bottom:64px}
+
+/* Final */
+.stage--final{background:var(--night);display:block;padding:0}
+.final{max-width:680px;margin:0 auto}
+.final__art{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.final__art img{display:block;width:100%;height:auto}
+.final__art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(to bottom,rgba(21,11,38,0),rgba(21,11,38,.6) 40%,rgba(21,11,38,.93) 78%,var(--night))}
+.final__text{position:relative;margin-top:-14%;padding:0 clamp(22px,5vw,44px) 96px;text-shadow:0 1px 8px rgba(21,11,38,.9)}
+.final__text p{font-size:clamp(1.05rem,2.6vw,1.15rem);line-height:1.85}
+.final__text p:first-child{font-size:1.7rem;color:var(--gold)}
+.final__text p:last-child{font-style:italic;color:var(--gold)}
+
+/* Som */
+.sound{position:fixed;z-index:10;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:1px solid rgba(212,191,255,.3);background:rgba(42,21,80,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center;transition:transform .25s var(--ease)}
+.sound:hover{transform:scale(1.08)}
+.sound svg{width:22px;height:22px;fill:none;stroke:var(--lilac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sound .off{display:none}
+.sound.is-off .on{display:none}
+.sound.is-off .off{display:block}
+.sound.needs-tap{animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(246,200,106,.7)}100%{box-shadow:0 0 0 16px rgba(246,200,106,0)}}
+
+@media (max-width:820px){
+ .char{grid-template-columns:1fr;gap:20px}
+ .char__img{max-height:36vh}
+ #stage-char{align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="sparkles" id="sparkles" aria-hidden="true"></div>
+<audio id="bgm" src="audio.mp3" preload="auto" loop></audio>
+
+<button class="sound is-off" id="sound" type="button" aria-label="Pausar ou tocar a música" hidden>
+  <svg class="on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <svg class="off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+</button>
+
+<main>
+  <section class="stage" id="stage-game" aria-labelledby="game-title">
+    <div class="game">
+      <h1 id="game-title">Jogo da memória</h1>
+      <p class="game__hint">Encontre todos os pares para continuar.</p>
+      <div class="board" id="board" role="group" aria-label="Cartas do jogo da memória"></div>
+      <p class="game__status" id="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-char" hidden>
+    <div class="char">
+      <figure class="char__figure">
+        <img class="char__img" id="char-img" alt="">
+        <figcaption class="tag" id="char-tag"></figcaption>
+      </figure>
+      <article class="card">
+        <div class="msg" id="char-msg"></div>
+        <button class="btn" id="next" type="button">Continuar</button>
+      </article>
+    </div>
+    <ol class="dots" id="dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+  </section>
+
+  <section class="stage stage--final" id="stage-final" hidden>
+    <div class="final">
+      <div class="final__art"><img src="coloque%20no%20final%20da%20pagina.jpeg" alt="Ilustração de Fernando com o notebook e Laura mostrando uma prova com nota máxima"></div>
+      <div class="final__text" id="final-text"></div>
+    </div>
+  </section>
+</main>
+
+<noscript><p style="position:relative;z-index:2;padding:24px">Ative o JavaScript para ver a surpresa.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+const TEXTS = {
+ "mae": "Cresça, aprenda, conquiste seu espaço e nunca esqueça que mamãe estará torcendo por você.\n\nEu sei que às vezes pego no seu pé, me preocupo demais e quero saber de tudo. Às vezes posso parecer exagerada, principalmente quando o assunto é você e suas amizades. Mas é difícil não se preocupar quando se tem uma filha tão especial.\n\nVocê é minha única menina, e talvez por isso eu tenha tanto medo de não conseguir proteger você de tudo. Mas quero que saiba que desejo que conheça o mundo, faça suas escolhas, viva suas experiências e aprenda com cada etapa da vida.\n\nSó nunca deixe de se cuidar, de reconhecer seu valor e de lembrar que sempre terá uma mãe torcendo pela sua felicidade.\n\nFeliz aniversário, minha filha. Que você cresça, conquiste seus objetivos e tenha uma vida cheia de coisas boas.\n\nCom amor, mamãe. ❤️",
+ "yuri": "E aí, Laura! Achou mesmo que eu ia deixar seu aniversário passar sem aparecer?\n\nSei que eu sou chato, que vivo te provocando e às vezes parece que minha missão é tirar sua paciência. Mas fala a verdade, sua vida seria muito sem graça sem mim, né? KKKK.\n\nBrincadeiras à parte, você é minha irmã e uma das pessoas mais próximas de mim. Gosto de ter você por perto, até quando a gente discorda ou fica implicando um com o outro.\n\nEspero que você consiga realizar tudo o que deseja e que nunca faltem motivos para a gente rir das nossas besteiras.\n\nFeliz aniversário, irmã! ❤️\n\nDo seu irmão mais novo, Yuri.",
+ "gabriel": "\"Ih, é aniversário da Laura? E daí?\"\n\nKKKK... você sabe que eu não sou exatamente a pessoa mais fácil de lidar, muito menos alguém que fica distribuindo palavras bonitas por aí.\n\nA vida tomou caminhos diferentes para cada um de nós. Já fiz muita coisa errada, me afastei e sei que nem sempre fui o irmão que deveria ter sido.\n\nMas isso não significa que eu não me importe com você.\n\nTalvez eu não saiba demonstrar, talvez meu jeito seja meio torto, mas também quero ver você bem. Quero que consiga suas coisas, que tenha oportunidades e que construa uma vida da qual possa se orgulhar.\n\nEnfim, não vou ficar fazendo discurso porque isso não combina muito comigo.\n\nFeliz aniversário, Laura. Aproveita seu dia.\n\nE não vai esquecer de guardar um pedaço de bolo.\n\nCom carinho, Gabriel.\"",
+ "nandos": "Bom, Laura... chegou minha vez.\n\nNão vou tentar resumir tudo em algumas frases. Tem coisas que prefiro deixar para você ler na próxima parte.",
+ "final": "Laura,\n\nVocê é uma jovem alegre, que consegue fazer amizades com facilidade e que não passa pela vida sem deixar alguma marca nas pessoas ao seu redor. Sei que, às vezes, suas emoções vêm com uma intensidade difícil de acompanhar. Mas isso também faz parte de quem você é, e não quero que você perca sua essência tentando ser alguém diferente.\n\nQuero que saiba de uma coisa: eu tenho muito orgulho de você.\n\nTalvez eu não tenha sido o irmão mais velho que gostaria de ter sido. Muitas vezes penso que poderia ter feito mais, orientado melhor, mostrado caminhos e preparado você e Yuri para enfrentarem o futuro com mais segurança. Sei que falhei em algumas dessas responsabilidades. Não vou fingir que fiz tudo certo, porque não fiz.\n\nMas existe algo que nunca mudou: eu não desisti de vocês.\n\nAinda quero cumprir meu papel. Quero ver vocês construindo suas próprias vidas, conquistando independência e tendo condições de escolher o próprio caminho. E não pretendo tratar isso como uma promessa bonita para dizer em um aniversário. É uma responsabilidade que continuo carregando e que ainda quero honrar.\n\nSei que às vezes pareço um irmão rabugento, difícil de agradar e que demonstra pouco o que sente. Também sei que existem situações, decisões e problemas que acabam atingindo toda a família. Não sou cego para essas coisas e não vou fingir que tudo é perfeito.\n\nMas, apesar das diferenças, das discussões e dos momentos difíceis, eu amo meus irmãos. Quero o bem de vocês, mesmo quando não encontro as melhores palavras para demonstrar isso.\n\nLembro de quando você me contou que tinha passado de ano e conseguido aquela nota em uma matéria. Talvez você tenha esperado alguma reação maior da minha parte. Naquele momento, não demonstrei muita coisa. Mas quero que saiba que fiquei genuinamente orgulhoso e feliz por você.\n\nO mesmo aconteceu quando nossa mãe me contou que Yuri tinha passado. Talvez eu não tenha demonstrado, mas fiquei feliz por ele também.\n\nNem sempre minhas reações mostram o que realmente acontece dentro de mim. Às vezes, meu silêncio parece indiferença, mas não é. Eu acompanho, observo e me importo muito mais do que consigo demonstrar.\n\nNeste novo ano da sua vida, desejo que você tenha muitos anos pela frente, com saúde, oportunidades e capacidade para realizar tudo aquilo que planeja.\n\nE quero destacar uma coisa: não desejo apenas que você realize seus sonhos. Desejo que consiga executar seus PLANOS. Que tenha disciplina para construí-los, inteligência para corrigir a rota quando necessário e coragem para assumir as próprias decisões.\n\nAprenda também com os meus erros. Observe meus defeitos, minhas escolhas ruins e as coisas que eu poderia ter feito diferente. Não repita meus erros apenas por eu ser seu irmão mais velho. Quero que você consiga enxergar além de mim, seja melhor do que eu fui e continue evoluindo até superar a própria versão de ontem.\n\nNão quero que você dependa de mim para sempre. Quero que um dia consiga olhar para a própria trajetória e reconhecer que construiu algo seu, com suas escolhas, seu esforço e sua capacidade.\n\nE, quando esse dia chegar, espero ter contribuído de alguma forma para que você pudesse chegar lá.\n\nFeliz aniversário, minha querida irmã.\n\nQue a vida lhe dê tempo para construir tudo aquilo que deseja e sabedoria para reconhecer o que realmente importa durante o caminho.\n\nCom orgulho, responsabilidade e amor,\n\n**Fernando.**\nSeu irmão mais velho."
+};
+
+const CHARS = [
+  {key:'mae',     name:'Mãe',     img:'mãe.png'},
+  {key:'yuri',    name:'Yuri',    img:'yuri.png'},
+  {key:'gabriel', name:'Gabriel', img:'gabriel.png'},
+  {key:'nandos',  name:'Nandos',  img:'nandos.png', sign:'Fernando.'}
+];
+const FINAL_IMG = 'coloque no final da pagina.jpeg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dur = ms => reduce ? 1 : ms;
+const $ = s => document.querySelector(s);
+const src = f => encodeURI(f);
+const bgm = $('#bgm'), soundBtn = $('#sound');
+const stageGame = $('#stage-game'), stageChar = $('#stage-char'), stageFinal = $('#stage-final');
+
+/* ---------- Texto (.txt -> HTML) ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const renderText = raw => raw.replace(/\r\n/g,'\n').trim().split(/\n{2,}/).map(p =>
+  '<p>' + esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>') + '</p>').join('');
+
+/* ---------- Transições suaves ---------- */
+async function swap(from, to, prepare, onShown){
+  if (!from.hidden){
+    await from.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],
+      {duration:dur(500),easing:'ease',fill:'forwards'}).finished;
+    from.hidden = true;
+    from.getAnimations().forEach(a => a.cancel());
+  }
+  if (prepare) await prepare();
+  to.hidden = false;
+  window.scrollTo(0,0);
+  if (onShown) onShown();
+  await to.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],
+    {duration:dur(800),easing:'cubic-bezier(.2,.7,.2,1)'}).finished;
+}
+function reveal(root, base){
+  if (reduce) return;
+  [...root.children].forEach((el,i) => el.animate(
+    [{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+    {duration:700,delay:base+Math.min(i*130,900),easing:'ease-out',fill:'backwards'}));
+}
+
+/* ---------- Música: só começa ao terminar o jogo ---------- */
+let fadeId = 0;
+const setSound = on => soundBtn.classList.toggle('is-off', !on);
+function fadeTo(v, ms){
+  cancelAnimationFrame(fadeId);
+  const from = bgm.volume, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1,(now-t0)/ms);
+    bgm.volume = from + (v-from)*k;
+    if (k < 1) fadeId = requestAnimationFrame(step); else if (v === 0) bgm.pause();
+  };
+  fadeId = requestAnimationFrame(step);
+}
+function playMusic(){
+  bgm.volume = 0;
+  return bgm.play().then(() => { setSound(true); soundBtn.classList.remove('needs-tap'); fadeTo(.75, dur(3000)); });
+}
+function startMusic(){            // chamada dentro do clique que conclui o jogo (permite autoplay)
+  soundBtn.hidden = false;
+  playMusic().catch(() => soundBtn.classList.add('needs-tap'));
+}
+soundBtn.addEventListener('click', () => {
+  if (bgm.paused) playMusic().catch(()=>{});
+  else { setSound(false); fadeTo(0, 600); }
+});
+
+/* ---------- Jogo da memória ---------- */
+const board = $('#board'), status = $('#status');
+let first = null, lock = false, matched = 0;
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const setStatus = () => status.textContent = `Pares encontrados: ${matched} de ${CHARS.length}`;
+
+function flip(card, on){
+  card.el.classList.toggle('is-flipped', on);
+  card.el.setAttribute('aria-label', on ? `Carta ${card.n}: ${card.c.name}` : `Carta ${card.n}, virada para baixo`);
+}
+function buildBoard(){
+  shuffle([...CHARS,...CHARS]).forEach((c,i) => {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'mem';
+    el.innerHTML = `<span class="mem__inner"><span class="mem__face mem__back" aria-hidden="true"></span><span class="mem__face mem__front"><img alt="" draggable="false" src="${src(c.img)}"></span></span>`;
+    const card = {el, c, n:i+1};
+    flip(card,false);
+    el.addEventListener('click', () => pick(card));
+    board.appendChild(el);
+  });
+  setStatus();
+}
+function pick(card){
+  if (lock || card.el.classList.contains('is-flipped')) return;
+  flip(card,true);
+  if (!first){ first = card; return; }
+  const a = first; first = null;
+  if (a.c.key === card.c.key){
+    matched++;
+    [a,card].forEach(k => { k.el.classList.add('is-matched'); k.el.disabled = true; });
+    setStatus();
+    if (matched === CHARS.length){ lock = true; startMusic(); finishGame(); }
+  } else {
+    lock = true;
+    [a,card].forEach(k => k.el.classList.add('is-miss'));
+    setTimeout(() => { [a,card].forEach(k => { k.el.classList.remove('is-miss'); flip(k,false); }); lock = false; }, dur(1100));
+  }
+}
+async function burst(){
+  const r = board.getBoundingClientRect(), cx = r.left+r.width/2, cy = r.top+r.height/2;
+  const stars = Array.from({length:26}, (_,i) => {
+    const s = document.createElement('span');
+    s.textContent = '✦';
+    s.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;z-index:5;pointer-events:none;color:${i%3?'#f6c86a':'#d4bfff'};font-size:${14+Math.random()*16}px`;
+    document.body.appendChild(s);
+    const ang = Math.random()*Math.PI*2, d = 120+Math.random()*Math.min(innerWidth,520)*.5;
+    return s.animate([
+      {transform:'translate(-50%,-50%) scale(.2)',opacity:0},
+      {opacity:1,offset:.2},
+      {transform:`translate(calc(-50% + ${Math.cos(ang)*d}px),calc(-50% + ${Math.sin(ang)*d}px)) scale(1.1) rotate(${Math.random()*240}deg)`,opacity:0}
+    ],{duration:dur(1300),delay:dur(550),easing:'cubic-bezier(.15,.7,.2,1)',fill:'both'}).finished.then(() => s.remove());
+  });
+  await Promise.all(stars);
+}
+async function finishGame(){
+  status.textContent = 'Você encontrou todos os pares!';
+  await burst();
+  await swap(stageGame, stageChar, () => showChar(0), () => reveal($('#char-msg'),300));
+}
+
+/* ---------- Personagens ---------- */
+let idx = 0, busy = false;
+async function showChar(i){
+  idx = i;
+  const c = CHARS[i], img = $('#char-img');
+  img.src = src(c.img);
+  img.alt = `Ilustração de ${c.name}`;
+  await img.decode().catch(()=>{});
+  $('#char-tag').textContent = `${c.name} ♡`;
+  $('#char-msg').innerHTML = renderText(TEXTS[c.key]) + (c.sign ? `<p class="sign">${c.sign}</p>` : '');
+  [...$('#dots').children].forEach((d,k) => d.classList.toggle('on', k === i));
+}
+$('#next').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  if (idx < CHARS.length-1) await swap(stageChar, stageChar, () => showChar(idx+1), () => reveal($('#char-msg'),300));
+  else await swap(stageChar, stageFinal, () => { $('#final-text').innerHTML = renderText(TEXTS.final); });
+  busy = false;
+});
+
+/* ---------- Início ---------- */
+$('#sparkles').innerHTML = Array.from({length:16}, () =>
+  `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${-Math.random()*5}s"></i>`).join('');
+
+[...CHARS.map(c => c.img), FINAL_IMG, 'Aniversário da Laura em Luzes Roxas.png'].forEach(f => {
+  const im = new Image();
+  im.onerror = () => console.error('[Laura] Não foi possível carregar:', f);
+  im.src = src(f);
+});
+bgm.addEventListener('error', () => console.error('[Laura] Não foi possível carregar: audio.mp3'));
+
+buildBoard();
+})();
+</script>
+</body>
+</html>
